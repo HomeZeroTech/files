@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="nl" data-host="neutraal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Booking widget testpagina (acceptatie)</title>
+<style>
+    /* The page stands in for "some partner website": plain, and the widget inherits its font from here. */
+    html { font-size: 16px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    html[data-host="lettertype"] { font-size: 20px; font-family: Georgia, "Times New Roman", serif; }
+    html[data-host="donker"] { color-scheme: dark; }
+    :root { --tp-bg: #ffffff; --tp-text: #1f2933; --tp-muted: #5b6770; --tp-line: #d5dbe1; --tp-soft: #f4f6f8; --tp-link: #0b5cad; }
+    html[data-host="donker"] { --tp-bg: #14181d; --tp-text: #e8ecf0; --tp-muted: #a3adb8; --tp-line: #39424c; --tp-soft: #1e242b; --tp-link: #8ec1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--tp-bg); color: var(--tp-text); line-height: 1.5; }
+    .tp-banner { background: #fff4ce; color: #4a3600; border-bottom: 1px solid #e6c65c; padding: 10px 16px; font: 600 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align: center; }
+    .tp-wrap { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+    /* Test tools keep their own fixed look, whatever the host style is. */
+    .tp-tool { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tp-text); background: var(--tp-soft); border: 1px solid var(--tp-line); border-radius: 8px; margin: 0 0 16px; }
+    .tp-tool > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+    .tp-tool-body { padding: 4px 14px 14px; }
+    .tp-row { margin: 0 0 12px; }
+    .tp-row label, .tp-legend { display: block; font-weight: 600; margin: 0 0 4px; }
+    .tp-row input[type="text"], .tp-row input[type="url"], .tp-row select, .tp-tool textarea {
+        width: 100%; font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px; border: 1px solid var(--tp-line); border-radius: 6px; background: var(--tp-bg); color: var(--tp-text);
+    }
+    .tp-row select { font-family: inherit; }
+    .tp-hint { color: var(--tp-muted); font-size: 13px; margin: 4px 0 0; }
+    .tp-choice { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .tp-choice label { font-weight: 400; display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+    .tp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tp-btn { font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--tp-line); background: var(--tp-bg); color: var(--tp-text); cursor: pointer; }
+    .tp-btn--main { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+    .tp-msg { margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; background: #fde8e8; color: #7a1414; border: 1px solid #f0b4b4; }
+    .tp-note { padding: 10px 14px; }
+    .tp-note[hidden], .tp-msg[hidden], .tp-explain[hidden], .tp-stage[hidden] { display: none; }
+    .tp-explain { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: var(--tp-bg); border: 1px dashed var(--tp-line); }
+    .tp-explain p { margin: 0 0 6px; }
+    .tp-explain p:last-child { margin: 0; }
+    .tp-copied { color: var(--tp-muted); font-size: 13px; }
+
+    .tp-site h1 { font-size: 1.75rem; line-height: 1.2; margin: 8px 0 8px; }
+    .tp-site p { font-size: 1rem; margin: 0 0 20px; }
+    .tp-stage { margin: 0 0 24px; }
+
+    .tp-tool pre { margin: 8px 0 0; padding: 8px; background: var(--tp-bg); border: 1px solid var(--tp-line); border-radius: 6px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+    .tp-log { list-style: none; margin: 8px 0 0; padding: 0; }
+    .tp-log li { border-top: 1px solid var(--tp-line); padding: 6px 0; }
+    .tp-log-head { font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tp-log pre { margin-top: 4px; max-height: 200px; }
+    .tp-empty { color: var(--tp-muted); margin: 8px 0 0; }
+    .tp-build { color: var(--tp-muted); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; margin: 0 0 16px; }
+    .tp-tool h2 { font-size: 14px; margin: 14px 0 0; }
+    .tp-tool h2:first-child { margin-top: 0; }
+    .tp-tool textarea { resize: vertical; }
+</style>
+<script src="./widget.js" defer></script>
+</head>
+<body>
+<div class="tp-banner" role="note">Testpagina acceptatie: afspraken komen in Pico acceptatie terecht. Gebruik testgegevens.</div>
+
+<div class="tp-wrap">
+    <details class="tp-tool" id="tp-panel">
+        <summary>Instellingen</summary>
+        <form class="tp-tool-body" id="tp-form" novalidate>
+            <div class="tp-explain" id="tp-explain" hidden>
+                <p><strong>Vul een widget-sleutel in om te beginnen.</strong></p>
+                <p>Je vindt de sleutel in Pico acceptatie: Algemeen &gt; Booking widgets &gt; open de widget &gt; Embed-code. De sleutel is de waarde van <code>data-widget</code>.</p>
+                <p>Deze pagina is voor website-widgets (widgets met een eigen formulier). Een leadflow-widget test je in de leadflow zelf.</p>
+            </div>
+            <div class="tp-row">
+                <label for="tp-key">Widget-sleutel (verplicht)</label>
+                <input type="text" id="tp-key" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="waarde van data-widget">
+            </div>
+            <div class="tp-row">
+                <label for="tp-api">API-adres</label>
+                <input type="url" id="tp-api" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <p class="tp-hint">Standaard Pico acceptatie. Alleen https, of http://localhost voor lokaal testen.</p>
+            </div>
+            <div class="tp-row">
+                <span class="tp-legend">Plaatsing</span>
+                <div class="tp-choice">
+                    <label><input type="radio" name="tp-place" value="inline" checked> Planner in de pagina</label>
+                    <label><input type="radio" name="tp-place" value="compact"> Knop met pop-up</label>
+                </div>
+            </div>
+            <div class="tp-row">
+                <label for="tp-photo">Foto-adres (optioneel)</label>
+                <input type="url" id="tp-photo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="waarde van data-photo-url uit de embed-code">
+            </div>
+            <div class="tp-row">
+                <label for="tp-host">Stijl van de pagina eromheen</label>
+                <select id="tp-host">
+                    <option value="neutraal">Neutraal</option>
+                    <option value="lettertype">Ander lettertype, grotere tekst</option>
+                    <option value="donker">Donkere pagina</option>
+                </select>
+            </div>
+            <div class="tp-actions">
+                <button type="submit" class="tp-btn tp-btn--main" id="tp-show">Toon widget</button>
+                <button type="button" class="tp-btn" id="tp-copy">Kopieer link</button>
+                <span class="tp-copied" id="tp-copied" role="status"></span>
+            </div>
+            <p class="tp-msg" id="tp-msg" role="alert" hidden></p>
+        </form>
+    </details>
+
+    <main class="tp-site">
+        <h1>Plan een adviesgesprek</h1>
+        <p>Dit is een voorbeeldpagina van een partnerwebsite. Hieronder staat de booking widget zoals een bezoeker hem ziet.</p>
+        <div class="tp-stage" id="tp-stage" hidden></div>
+        <p class="tp-tool tp-note" id="tp-note" hidden>De widget toont niets (status "unavailable"), zoals een bezoeker het ook zou zien. Mogelijke oorzaken: de sleutel bestaat niet in deze Pico, de widget kan niet gebruikt worden (beschikbaarheid uit, niemand gekoppeld) of het API-adres is niet bereikbaar. De console van de browser noemt de reden.</p>
+    </main>
+
+    <p class="tp-build" id="tp-build">widget.js wordt geladen…</p>
+
+    <details class="tp-tool" id="tp-tools" open>
+        <summary>Testhulp: gebeurtenissen, status en embed-code</summary>
+        <div class="tp-tool-body">
+            <h2>Gebeurtenissen van de widget</h2>
+            <p class="tp-empty" id="tp-log-empty">Nog geen gebeurtenissen.</p>
+            <ol class="tp-log" id="tp-log" aria-live="polite"></ol>
+            <div class="tp-actions" style="margin-top:10px">
+                <button type="button" class="tp-btn" id="tp-getstate">Vraag getState()</button>
+                <button type="button" class="tp-btn" id="tp-clear">Wis log</button>
+            </div>
+            <pre id="tp-state" hidden></pre>
+
+            <h2><label for="tp-snippet">Embed-code bij deze instellingen</label></h2>
+            <textarea id="tp-snippet" rows="6" readonly spellcheck="false" wrap="soft"></textarea>
+        </div>
+    </details>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    // The acceptance Pico, as the Pico editor's embed code on acceptance sets it (data-api-base).
+    var DEFAULT_API = "https://pico-accp.homezero.nl/rest/booking/v1";
+    var SCRIPT_URL = "https://homezerotech.github.io/files/booking-accp/widget.js";
+    var HOSTS = ["neutraal", "lettertype", "donker"];
+    var MAX_LOG = 50;
+
+    function $(id) { return document.getElementById(id); }
+
+    // ---- validation: nothing from the query string or the fields is used before it passed these ----
+    function validKey(v) { return /^[A-Za-z0-9-]{1,64}$/.test(v); }
+
+    function parseUrl(v) {
+        try { return new URL(v); } catch (e) { return null; }
+    }
+    function isLocal(u) { return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1"); }
+    // https, or http://localhost for local testing; no user:password@, returns the address without a trailing slash
+    function cleanUrl(v) {
+        var u = parseUrl(v);
+        if (!u || (u.protocol !== "https:" && !isLocal(u)) || u.username || u.password) return null;
+        return u;
+    }
+    function cleanApi(v) {
+        var u = cleanUrl(v);
+        if (!u || u.search || u.hash) return null;
+        return u.href.replace(/\/+$/, "");
+    }
+    function cleanPhoto(v) {
+        var u = cleanUrl(v);
+        return u ? u.href : null;
+    }
+
+    // ---- settings <-> query string ----
+    function readQuery() {
+        var q = new URLSearchParams(window.location.search);
+        return {
+            key: (q.get("key") || "").trim(),
+            api: (q.get("api") || "").trim() || DEFAULT_API,
+            compact: q.get("compact") === "1",
+            photo: (q.get("photo") || "").trim(),
+            host: HOSTS.indexOf(q.get("stijl")) >= 0 ? q.get("stijl") : HOSTS[0]
+        };
+    }
+    function readForm() {
+        return {
+            key: $("tp-key").value.trim(),
+            api: $("tp-api").value.trim() || DEFAULT_API,
+            compact: document.querySelector('input[name="tp-place"]:checked').value === "compact",
+            photo: $("tp-photo").value.trim(),
+            host: $("tp-host").value
+        };
+    }
+    function fillForm(s) {
+        $("tp-key").value = s.key;
+        $("tp-api").value = s.api;
+        document.querySelector('input[name="tp-place"][value="' + (s.compact ? "compact" : "inline") + '"]').checked = true;
+        $("tp-photo").value = s.photo;
+        $("tp-host").value = s.host;
+    }
+    // Checks the settings; answers { ok, settings } with cleaned addresses or { ok: false, message, field }.
+    function check(s) {
+        if (!s.key) return { ok: false, noKey: true, message: "Vul een widget-sleutel in.", field: "tp-key" };
+        if (!validKey(s.key)) return { ok: false, message: "Deze widget-sleutel klopt niet: alleen letters, cijfers en streepjes, hooguit 64 tekens.", field: "tp-key" };
+        var api = cleanApi(s.api);
+        if (!api) return { ok: false, message: "Dit API-adres is niet toegestaan. Gebruik een https-adres, of http://localhost voor lokaal testen (zonder ? of #).", field: "tp-api" };
+        var photo = "";
+        if (s.photo) {
+            photo = cleanPhoto(s.photo);
+            if (!photo) return { ok: false, message: "Dit foto-adres is niet toegestaan. Gebruik een https-adres.", field: "tp-photo" };
+        }
+        return { ok: true, settings: { key: s.key, api: api, compact: s.compact, photo: photo, host: s.host } };
+    }
+    function toQuery(s) {
+        var q = new URLSearchParams();
+        if (s.key) q.set("key", s.key);
+        if (s.api && s.api !== DEFAULT_API) q.set("api", s.api);
+        if (s.compact) q.set("compact", "1");
+        if (s.photo) q.set("photo", s.photo);
+        if (s.host !== HOSTS[0]) q.set("stijl", s.host);
+        var text = q.toString();
+        return window.location.origin + window.location.pathname + (text ? "?" + text : "");
+    }
+
+    // ---- the embed code a partner would paste ----
+    function escAttr(v) {
+        return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function snippet(s) {
+        var pad = "\n                   ";
+        var attrs = ['data-widget="' + escAttr(s.key) + '"'];
+        if (s.compact) attrs.push('data-compact="true"');
+        if (s.photo) attrs.push('data-photo-url="' + escAttr(s.photo) + '"');
+        attrs.push('data-api-base="' + escAttr(s.api) + '"');
+        return '<script src="' + SCRIPT_URL + '" defer><\/script>\n<hz-booking-widget ' + attrs.join(pad) + "></hz-booking-widget>";
+    }
+
+    // ---- the widget ----
+    var current = null; // the element on the page
+
+    function showMessage(text) {
+        var box = $("tp-msg");
+        box.textContent = text || "";
+        box.hidden = !text;
+    }
+    function removeWidget() {
+        var stage = $("tp-stage");
+        while (stage.firstChild) stage.removeChild(stage.firstChild);
+        stage.hidden = true;
+        $("tp-note").hidden = true;
+        current = null;
+    }
+    // A fresh element with exactly the attributes of a website embed (docs/embed.md 2.2), set through the DOM.
+    function renderWidget(s) {
+        removeWidget();
+        var el = document.createElement("hz-booking-widget");
+        el.setAttribute("data-widget", s.key);
+        if (s.compact) el.setAttribute("data-compact", "true");
+        if (s.photo) el.setAttribute("data-photo-url", s.photo);
+        el.setAttribute("data-api-base", s.api);
+        var stage = $("tp-stage");
+        stage.appendChild(el);
+        stage.hidden = false;
+        current = el;
+    }
+    function applyHost(host) {
+        document.documentElement.setAttribute("data-host", host);
+    }
+
+    // Applies checked settings: page style, widget, embed code. `fromUser` also puts them in the address bar.
+    function apply(raw, fromUser) {
+        applyHost(raw.host);
+        var res = check(raw);
+        $("tp-explain").hidden = !res.noKey;
+        if (!res.ok) {
+            removeWidget();
+            $("tp-snippet").value = "";
+            $("tp-panel").open = true;
+            // no key on a first visit is not an error, only the explanation
+            showMessage(res.noKey && !fromUser ? "" : res.message);
+            if (fromUser) $(res.field).focus();
+            return false;
+        }
+        showMessage("");
+        var s = res.settings;
+        fillForm(s);
+        $("tp-snippet").value = snippet(s);
+        clearLog();
+        renderWidget(s);
+        if (fromUser) {
+            try { window.history.replaceState(null, "", toQuery(s)); } catch (e) { /* file:// and the like */ }
+        }
+        return true;
+    }
+
+    // ---- event log ----
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    function clock() {
+        var d = new Date();
+        return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds());
+    }
+    function pretty(v) {
+        try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); }
+    }
+    function log(name, detail) {
+        var list = $("tp-log");
+        var li = document.createElement("li");
+        var head = document.createElement("div");
+        head.className = "tp-log-head";
+        var state = detail && detail.status ? "  " + detail.status + (detail.reason ? " / " + detail.reason : "") : "";
+        head.textContent = clock() + "  " + name + (name === "hz-booking:state" ? state : "");
+        var body = document.createElement("pre");
+        body.textContent = pretty(detail);
+        li.appendChild(head);
+        li.appendChild(body);
+        list.insertBefore(li, list.firstChild);
+        while (list.children.length > MAX_LOG) list.removeChild(list.lastChild);
+        $("tp-log-empty").hidden = true;
+    }
+    function clearLog() {
+        var list = $("tp-log");
+        while (list.firstChild) list.removeChild(list.firstChild);
+        $("tp-log-empty").hidden = false;
+        $("tp-state").hidden = true;
+        $("tp-state").textContent = "";
+    }
+    ["hz-booking:state", "hz-booking:booked"].forEach(function (name) {
+        document.addEventListener(name, function (e) {
+            log(name, e.detail);
+            if (name === "hz-booking:state" && e.target === current) $("tp-note").hidden = !(e.detail && e.detail.reason === "unavailable");
+        });
+    });
+
+    $("tp-getstate").addEventListener("click", function () {
+        var out = $("tp-state");
+        var text;
+        try {
+            if (!current) text = "Er staat geen widget op de pagina.";
+            else if (typeof current.getState !== "function") text = "widget.js is niet geladen: getState() bestaat niet.";
+            else text = clock() + "  getState()\n" + pretty(current.getState());
+        } catch (err) {
+            text = "getState() gaf een fout: " + (err && err.message ? err.message : err);
+        }
+        out.textContent = text;
+        out.hidden = false;
+    });
+    $("tp-clear").addEventListener("click", clearLog);
+
+    // ---- settings panel ----
+    $("tp-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        $("tp-copied").textContent = "";
+        if (apply(readForm(), true)) $("tp-panel").open = false;
+    });
+    $("tp-host").addEventListener("change", function () { applyHost($("tp-host").value); });
+
+    $("tp-copy").addEventListener("click", function () {
+        var note = $("tp-copied");
+        var res = check(readForm());
+        if (!res.ok) { showMessage(res.message); $(res.field).focus(); note.textContent = ""; return; }
+        showMessage("");
+        var link = toQuery(res.settings);
+        function done() { note.textContent = "Link gekopieerd."; }
+        function byHand() { window.prompt("Kopieer deze link:", link); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, byHand);
+        else byHand();
+    });
+
+    // ---- which build ----
+    function showBuild() {
+        var line = $("tp-build");
+        var pb = window.PicoBooking;
+        var src = new URL("./widget.js", window.location.href).href;
+        if (pb) line.textContent = "widget.js geladen" + (pb.version ? ", versie " + pb.version : " (geen versienummer)") + " · " + src;
+        else line.textContent = "widget.js is niet geladen (" + src + "). De widget kan niet getoond worden.";
+    }
+
+    // ---- start ----
+    var first = readQuery();
+    fillForm(first);
+    var shown = apply(first, false);
+    $("tp-panel").open = !shown;
+    // the widget script is deferred, so it has run by DOMContentLoaded
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showBuild);
+    else showBuild();
+    window.addEventListener("load", showBuild);
+})();
+</script>
+</body>
+</html>
